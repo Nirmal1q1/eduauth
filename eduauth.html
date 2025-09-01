@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduAuth - 3D Teacher Management System</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(-45deg, #1a1a2e, #16213e, #0f3460, #533483);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Floating Particles */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            opacity: 0.6;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #667eea, transparent);
+            border-radius: 50%;
+            animation: particleFloat 8s linear infinite;
+        }
+        
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 3D Login Styles */
+        .login-3d-container {
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        
+        .floating-cube {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 6px;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0.3;
+            transform-style: preserve-3d;
+        }
+        
+        .cube-1 {
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        
+        .cube-2 {
+            top: 20%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+        
+        .cube-3 {
+            bottom: 30%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+        
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0px) rotateX(45deg) rotateY(45deg); 
+            }
+            50% { 
+                transform: translateY(-20px) rotateX(90deg) rotateY(90deg); 
+            }
+        }
+        
+        /* 3D Logo */
+        .logo-3d {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: logoRotate 10s linear infinite;
+            margin: 0 auto;
+        }
+        
+        .logo-face {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .logo-front { transform: rotateY(0deg) translateZ(40px); }
+        .logo-back { transform: rotateY(180deg) translateZ(40px); }
+        .logo-right { transform: rotateY(90deg) translateZ(40px); background: linear-gradient(135deg, #764ba2, #667eea); }
+        .logo-left { transform: rotateY(-90deg) translateZ(40px); background: linear-gradient(135deg, #764ba2, #667eea); }
+        .logo-top { transform: rotateX(90deg) translateZ(40px); background: linear-gradient(135deg, #667eea, #764ba2); }
+        .logo-bottom { transform: rotateX(-90deg) translateZ(40px); background: linear-gradient(135deg, #667eea, #764ba2); }
+        
+        @keyframes logoRotate {
+            0% { transform: rotateX(0deg) rotateY(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+        
+        /* 3D Input Fields */
+        .input-3d-container {
+            perspective: 1000px;
+        }
+        
+        .input-wrapper-3d {
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        
+        .input-3d {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .input-3d:focus {
+            transform: translateZ(10px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .input-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 8px;
+            background: linear-gradient(45deg, transparent, rgba(102, 126, 234, 0.3), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .input-3d:focus + .input-glow {
+            opacity: 1;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* 3D Button */
+        .button-3d {
+            position: relative;
+            transform-style: preserve-3d;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .button-3d:hover:not(:disabled) {
+            transform: translateY(-5px) rotateX(10deg);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .button-3d:active:not(:disabled) {
+            transform: translateY(-2px) rotateX(5deg);
+        }
+        
+        /* Glass Morphism */
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Neon Text Effect */
+        .neon-text {
+            text-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 15px currentColor;
+            animation: neonFlicker 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes neonFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* Holographic Text */
+        .holographic-text {
+            background: linear-gradient(45deg, #ff0080, #ff8c00, #40e0d0, #ff0080);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: holographic 3s ease-in-out infinite;
+        }
+        
+        @keyframes holographic {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        /* Dashboard 3D Styles */
+        .dashboard-3d {
+            perspective: 1000px;
+        }
+        
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .card-3d:hover {
+            transform: rotateX(10deg) rotateY(10deg) translateZ(20px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stats-icon {
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(180deg); }
+        }
+        
+        /* 3D Table */
+        .table-3d {
+            transform-style: preserve-3d;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .table-row-3d {
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .table-row-3d:hover {
+            transform: translateZ(10px);
+            background: rgba(102, 126, 234, 0.1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Floating Action Button */
+        .fab-3d {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+        
+        .fab-3d:hover {
+            transform: translateY(-10px) rotateZ(180deg);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Modal 3D */
+        .modal-3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        .modal-content-3d {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform-style: preserve-3d;
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes modalSlideIn {
+            from { transform: translateY(-50px) rotateX(-15deg); opacity: 0; }
+            to { transform: translateY(0) rotateX(0deg); opacity: 1; }
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Error Animation */
+        .error-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <!-- Floating Particles -->
+    <div id="particles"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            if (particlesContainer) {
+                for (let i = 0; i < 30; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.animationDelay = Math.random() * 8 + 's';
+                    particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                    particlesContainer.appendChild(particle);
+                }
+            }
+        }
+
+        // Mock API functions
+        const mockAPI = {
+            login: async (credentials) => {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                if (credentials.email === 'admin@edu.com' && credentials.password === 'password') {
+                    return { 
+                        success: true, 
+                        token: 'mock-jwt-token-12345',
+                        user: { id: 1, email: 'admin@edu.com', first_name: 'Admin', last_name: 'User' }
+                    };
+                }
+                throw new Error('Invalid credentials');
+            },
+            
+            getTeachers: async () => {
+                await new Promise(resolve => setTimeout(resolve, 800));
+                return [
+                    {
+                        id: 1,
+                        user_id: 1,
+                        email: 'john.doe@university.edu',
+                        first_name: 'John',
+                        last_name: 'Doe',
+                        university_name: 'Stanford University',
+                        gender: 'Male',
+                        year_joined: 2018,
+                        avatar: '👨‍🏫'
+                    },
+                    {
+                        id: 2,
+                        user_id: 2,
+                        email: 'jane.smith@university.edu',
+                        first_name: 'Jane',
+                        last_name: 'Smith',
+                        university_name: 'MIT',
+                        gender: 'Female',
+                        year_joined: 2020,
+                        avatar: '👩‍🏫'
+                    },
+                    {
+                        id: 3,
+                        user_id: 3,
+                        email: 'mike.johnson@university.edu',
+                        first_name: 'Mike',
+                        last_name: 'Johnson',
+                        university_name: 'Harvard University',
+                        gender: 'Male',
+                        year_joined: 2019,
+                        avatar: '👨‍💼'
+                    },
+                    {
+                        id: 4,
+                        user_id: 4,
+                        email: 'sarah.wilson@university.edu',
+                        first_name: 'Sarah',
+                        last_name: 'Wilson',
+                        university_name: 'Oxford University',
+                        gender: 'Female',
+                        year_joined: 2017,
+                        avatar: '👩‍💼'
+                    }
+                ];
+            }
+        };
+
+        // 3D Login Component
+        const LoginForm = ({ onLogin }) => {
+            const [formData, setFormData] = useState({ email: '', password: '' });
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState('');
+            const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+            const handleMouseMove = (e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                setMousePos({ x: x / 10, y: y / 10 });
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setError('');
+                
+                try {
+                    const result = await mockAPI.login(formData);
+                    onLogin(result);
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div 
+                    className="animate-fade-in login-3d-container"
+                    onMouseMove={handleMouseMove}
+                    style={{
+                        transform: `perspective(1000px) rotateX(${mousePos.y}deg) rotateY(${mousePos.x}deg)`,
+                        transition: 'transform 0.1s ease-out'
+                    }}
+                >
+                    {/* 3D Floating Elements */}
+                    <div className="floating-cube cube-1"></div>
+                    <div className="floating-cube cube-2"></div>
+                    <div className="floating-cube cube-3"></div>
+                    
+                    <div className="text-center mb-8 relative z-10">
+                        <h2 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 mb-4 neon-text">
+                            Welcome Back
+                        </h2>
+                        <p className="text-gray-300 text-lg holographic-text">Sign in to your account</p>
+                        
+                        {/* 3D Logo */}
+                        <div className="logo-3d my-6">
+                            <div className="logo-face logo-front">
+                                <i className="fas fa-graduation-cap text-4xl"></i>
+                            </div>
+                            <div className="logo-face logo-back">
+                                <i className="fas fa-lock text-4xl"></i>
+                            </div>
+                            <div className="logo-face logo-right"></div>
+                            <div className="logo-face logo-left"></div>
+                            <div className="logo-face logo-top"></div>
+                            <div className="logo-face logo-bottom"></div>
+                        </div>
+                    </div>
+                    
+                    <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
+                        {error && (
+                            <div className="glass-morphism border border-red-400 text-red-300 px-4 py-3 rounded-lg error-shake">
+                                <i className="fas fa-exclamation-triangle mr-2 animate-pulse"></i>
+                                {error}
+                            </div>
+                        )}
+                        
+                        <div className="input-3d-container">
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                                <i className="fas fa-envelope mr-2 text-blue-400"></i>Email Address
+                            </label>
+                            <div className="input-wrapper-3d">
+                                <input
+                                    type="email"
+                                    required
+                                    className="input-3d w-full px-4 py-3 bg-transparent border-2 border-gray-600 rounded-lg focus:border-blue-400 focus:outline-none transition-all duration-300 text-white placeholder-gray-400"
+                                    placeholder="Enter your email"
+                                    value={formData.email}
+                                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                />
+                                <div className="input-glow"></div>
+                            </div>
+                        </div>
+                        
+                        <div className="input-3d-container">
+                            <label className="block text-sm font-medium text-gray-300 mb-2">
+                                <i className="fas fa-lock mr-2 text-purple-400"></i>Password
+                            </label>
+                            <div className="input-wrapper-3d">
+                                <input
+                                    type="password"
+                                    required
+                                    className="input-3d w-full px-4 py-3 bg-transparent border-2 border-gray-600 rounded-lg focus:border-purple-400 focus:outline-none transition-all duration-300 text-white placeholder-gray-400"
+                                    placeholder="Enter your password"
+                                    value={formData.password}
+                                    onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                />
+                                <div className="input-glow"></div>
+                            </div>
+                        </div>
+                        
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="button-3d w-full py-4 px-6 rounded-lg font-bold text-white transition-all duration-300 disabled:opacity-50 relative overflow-hidden"
+                        >
+                            {loading ? (
+                                <><i className="fas fa-spinner fa-spin mr-2"></i>Signing In...</>
+                            ) : (
+                                <><i className="fas fa-rocket mr-2"></i>Launch Login</>
+                            )}
+                        </button>
+                    </form>
+                    
+                    <div className="mt-8 text-center relative z-10">
+                        {/* 3D Demo Card */}
+                        <div className="glass-morphism p-4 rounded-xl border border-gray-600">
+                            <div className="text-sm text-gray-300">
+                                <div className="flex items-center justify-center mb-2">
+                                    <i className="fas fa-key mr-2 text-yellow-400"></i>
+                                    <strong className="holographic-text">Demo Credentials</strong>
+                                </div>
+                                <div className="space-y-1">
+                                    <div className="flex items-center justify-between">
+                                        <span>Email:</span>
+                                        <code className="text-blue-400">admin@edu.com</code>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span>Password:</span>
+                                        <code className="text-purple-400">password</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Add Teacher Modal Component
+        const AddTeacherModal = ({ isOpen, onClose, onAdd }) => {
+            const [formData, setFormData] = useState({
+                first_name: '',
+                last_name: '',
+                email: '',
+                university_name: '',
+                gender: '',
+                year_joined: new Date().getFullYear()
+            });
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onAdd(formData);
+                setFormData({
+                    first_name: '',
+                    last_name: '',
+                    email: '',
+                    university_name: '',
+                    gender: '',
+                    year_joined: new Date().getFullYear()
+                });
+            };
+
+            if (!isOpen) return null;
+
+            return (
+                <div className="modal-3d" onClick={onClose}>
+                    <div className="modal-content-3d" onClick={e => e.stopPropagation()}>
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-2xl font-bold text-white neon-text">
+                                <i className="fas fa-user-plus mr-3 text-green-400"></i>
+                                Add New Teacher
+                            </h3>
+                            <button
+                                onClick={onClose}
+                                className="text-gray-400 hover:text-white text-2xl transition-colors"
+                            >
+                                <i className="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="input-3d-container">
+                                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                                        <i className="fas fa-user mr-2 text-blue-400"></i>First Name
+                                    </label>
+                                    <div className="input-wrapper-3d">
+                                        <input
+                                            type="text"
+                                            required
+                                            className="input-3d w-full px-3 py-2 bg-transparent border border-gray-600 rounded-lg focus:border-blue-400 focus:outline-none text-white placeholder-gray-400"
+                                            placeholder="Enter first name"
+                                            value={formData.first_name}
+                                            onChange={(e) => setFormData({...formData, first_name: e.target.value})}
+                                        />
+                                        <div className="input-glow"></div>
+                                    </div>
+                                </div>
+                                
+                                <div className="input-3d-container">
+                                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                                        <i className="fas fa-user mr-2 text-purple-400"></i>Last Name
+                                    </label>
+                                    <div className="input-wrapper-3d">
+                                        <input
+                                            type="text"
+                                            required
+                                            className="input-3d w-full px-3 py-2 bg-transparent border border-gray-600 rounded-lg focus:border-purple-400 focus:outline-none text-white placeholder-gray-400"
+                                            placeholder="Enter last name"
+                                            value={formData.last_name}
+                                            onChange={(e) => setFormData({...formData, last_name: e.target.value})}
+                                        />
+                                        <div className="input-glow"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="input-3d-container">
+                                <label className="block text-sm font-medium text-gray-300 mb-2">
+                                    <i className="fas fa-envelope mr-2 text-green-400"></i>Email Address
+                                </label>
+                                <div className="input-wrapper-3d">
+                                    <input
+                                        type="email"
+                                        required
+                                        className="input-3d w-full px-3 py-2 bg-transparent border border-gray-600 rounded-lg focus:border-green-400 focus:outline-none text-white placeholder-gray-400"
+                                        placeholder="Enter email address"
+                                        value={formData.email}
+                                        onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                    />
+                                    <div className="input-glow"></div>
+                                </div>
+                            </div>
+                            
+                            <div className="input-3d-container">
+                                <label className="block text-sm font-medium text-gray-300 mb-2">
+                                    <i className="fas fa-university mr-2 text-yellow-400"></i>University Name
+                                </label>
+                                <div className="input-wrapper-3d">
+                                    <input
+                                        type="text"
+                                        required
+                                        className="input-3d w-full px-3 py-2 bg-transparent border border-gray-600 rounded-lg focus:border-yellow-400 focus:outline-none text-white placeholder-gray-400"
+                                        placeholder="Enter university name"
+                                        value={formData.university_name}
+                                        onChange={(e) => setFormData({...formData, university_name: e.target.value})}
+                                    />
+                                    <div className="input-glow"></div>
+                                </div>
+                            </div>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="input-3d-container">
+                                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                                        <i className="fas fa-venus-mars mr-2 text-pink-400"></i>Gender
+                                    </label>
+                                    <div className="input-wrapper-3d">
+                                        <select
+                                            required
+                                            className="input-3d w-full px-3 py-2 bg-transparent border border-gray-600 rounded-lg focus:border-pink-400 focus:outline-none text-white"
+                                            value={formData.gender}
+                                            onChange={(e) => setFormData({...formData, gender: e.target.value})}
+                                        >
+                                            <option value="" className="bg-gray-800">Select Gender</option>
+                                            <option value="Male" className="bg-gray-800">Male</option>
+                                            <option value="Female" className="bg-gray-800">Female</option>
+                                            <option value="Other" className="bg-gray-800">Other</option>
+                                        </select>
+                                        <div className="input-glow"></div>
+                                    </div>
+                                </div>
+                                
+                                <div className="input-3d-container">
+                                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                                        <i className="fas fa-calendar mr-2 text-orange-400"></i>Year Joined
+                                    </label>
+                                    <div className="input-wrapper-3d">
+                                        <input
+                                            type="number"
+                                            required
+                                            min="1950"
+                                            max={new Date().getFullYear()}
+                                            className="input-3d w-full px-3 py-2 bg-transparent border border-gray-600 rounded-lg focus:border-orange-400 focus:outline-none text-white placeholder-gray-400"
+                                            value={formData.year_joined}
+                                            onChange={(e) => setFormData({...formData, year_joined: parseInt(e.target.value)})}
+                                        />
+                                        <div className="input-glow"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="flex space-x-4 pt-4">
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    className="flex-1 py-3 px-4 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-semibold transition-all duration-300"
+                                >
+                                    <i className="fas fa-times mr-2"></i>Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="button-3d flex-1 py-3 px-4 rounded-lg font-semibold text-white"
+                                >
+                                    <i className="fas fa-plus mr-2"></i>Add Teacher
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        // 3D Teachers Dashboard Component
+        const TeachersDashboard = ({ user, onLogout }) => {
+            const [teachers, setTeachers] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [showAddModal, setShowAddModal] = useState(false);
+
+            useEffect(() => {
+                loadTeachers();
+            }, []);
+
+            const loadTeachers = async () => {
+                try {
+                    const data = await mockAPI.getTeachers();
+                    setTeachers(data);
+                } catch (error) {
+                    console.error('Failed to load teachers:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const filteredTeachers = teachers.filter(teacher =>
+                teacher.first_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                teacher.last_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                teacher.university_name.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            const handleAddTeacher = (teacherData) => {
+                const avatars = ['👨‍🏫', '👩‍🏫', '👨‍💼', '👩‍💼', '👨‍🎓', '👩‍🎓'];
+                const randomAvatar = avatars[Math.floor(Math.random() * avatars.length)];
+                
+                const newTeacher = {
+                    id: Date.now(),
+                    user_id: Date.now(),
+                    ...teacherData,
+                    avatar: randomAvatar
+                };
+                
+                setTeachers([...teachers, newTeacher]);
+                setShowAddModal(false);
+            };
+
+            return (
+                <div className="min-h-screen dashboard-3d">
+                    {/* 3D Header */}
+                    <header className="glass-morphism border-b border-gray-600 sticky top-0 z-50">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex justify-between items-center py-6">
+                                <div className="flex items-center space-x-4">
+                                    <div className="text-4xl">🎓</div>
+                                    <div>
+                                        <h1 className="text-3xl font-bold text-white neon-text">
+                                            EduAuth 3D
+                                        </h1>
+                                        <p className="text-gray-300 holographic-text">Teacher Management System</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex items-center space-x-6">
+                                    <div className="text-right">
+                                        <p className="font-semibold text-white">Welcome, {user.first_name}!</p>
+                                        <p className="text-gray-300 text-sm">{user.email}</p>
+                                    </div>
+                                    <button
+                                        onClick={onLogout}
+                                        className="button-3d px-4 py-2 rounded-lg text-white font-semibold"
+                                    >
+                                        <i className="fas fa-sign-out-alt mr-2"></i>
+                                        Logout
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Main Content */}
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        {/* 3D Stats Cards */}
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                            <div className="card-3d rounded-xl p-6">
+                                <div className="flex items-center">
+                                    <div className="p-3 rounded-full bg-blue-500 bg-opacity-20">
+                                        <i className="fas fa-users text-2xl text-blue-400 stats-icon"></i>
+                                    </div>
+                                    <div className="ml-4">
+                                        <p className="text-sm font-medium text-gray-300">Total Teachers</p>
+                                        <p className="text-2xl font-bold text-white">{teachers.length}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="card-3d rounded-xl p-6">
+                                <div className="flex items-center">
+                                    <div className="p-3 rounded-full bg-green-500 bg-opacity-20">
+                                        <i className="fas fa-university text-2xl text-green-400 stats-icon"></i>
+                                    </div>
+                                    <div className="ml-4">
+                                        <p className="text-sm font-medium text-gray-300">Universities</p>
+                                        <p className="text-2xl font-bold text-white">
+                                            {new Set(teachers.map(t => t.university_name)).size}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="card-3d rounded-xl p-6">
+                                <div className="flex items-center">
+                                    <div className="p-3 rounded-full bg-purple-500 bg-opacity-20">
+                                        <i className="fas fa-calendar text-2xl text-purple-400 stats-icon"></i>
+                                    </div>
+                                    <div className="ml-4">
+                                        <p className="text-sm font-medium text-gray-300">Avg. Experience</p>
+                                        <p className="text-2xl font-bold text-white">
+                                            {Math.round(teachers.reduce((acc, t) => acc + (2024 - t.year_joined), 0) / teachers.length || 0)} years
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="card-3d rounded-xl p-6">
+                                <div className="flex items-center">
+                                    <div className="p-3 rounded-full bg-yellow-500 bg-opacity-20">
+                                        <i className="fas fa-star text-2xl text-yellow-400 stats-icon"></i>
+                                    </div>
+                                    <div className="ml-4">
+                                        <p className="text-sm font-medium text-gray-300">Active Users</p>
+                                        <p className="text-2xl font-bold text-white">{teachers.length}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Search Bar */}
+                        <div className="mb-8">
+                            <div className="relative max-w-md">
+                                <input
+                                    type="text"
+                                    placeholder="Search teachers..."
+                                    className="input-3d pl-10 pr-4 py-3 rounded-lg w-full text-white placeholder-gray-400"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                                <i className="fas fa-search absolute left-3 top-4 text-gray-400"></i>
+                            </div>
+                        </div>
+
+                        {/* Teachers Table */}
+                        {loading ? (
+                            <div className="flex justify-center items-center py-20">
+                                <div className="text-center">
+                                    <i className="fas fa-spinner fa-spin text-4xl text-blue-400 mb-4"></i>
+                                    <p className="text-gray-300 text-xl">Loading teachers...</p>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="table-3d rounded-xl overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <table className="min-w-full">
+                                        <thead className="bg-gray-800 bg-opacity-50">
+                                            <tr>
+                                                <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Teacher</th>
+                                                <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Email</th>
+                                                <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">University</th>
+                                                <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Gender</th>
+                                                <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Experience</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-gray-700">
+                                            {filteredTeachers.map((teacher) => (
+                                                <tr key={teacher.id} className="table-row-3d">
+                                                    <td className="px-6 py-4 whitespace-nowrap">
+                                                        <div className="flex items-center">
+                                                            <div className="text-3xl mr-3">{teacher.avatar}</div>
+                                                            <div>
+                                                                <div className="text-sm font-medium text-white">
+                                                                    {teacher.first_name} {teacher.last_name}
+                                                                </div>
+                                                                <div className="text-sm text-gray-400">ID: {teacher.user_id}</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                                        {teacher.email}
+                                                    </td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                                        {teacher.university_name}
+                                                    </td>
+                                                    <td className="px-6 py-4 whitespace-nowrap">
+                                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                                            teacher.gender === 'Male' ? 'bg-blue-900 text-blue-300' :
+                                                            teacher.gender === 'Female' ? 'bg-pink-900 text-pink-300' :
+                                                            'bg-gray-900 text-gray-300'
+                                                        }`}>
+                                                            {teacher.gender}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                                                        {2024 - teacher.year_joined} years
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* Floating Action Button */}
+                    <button 
+                        className="fab-3d"
+                        onClick={() => setShowAddModal(true)}
+                        title="Add New Teacher"
+                    >
+                        <i className="fas fa-plus"></i>
+                    </button>
+
+                    {/* Add Teacher Modal */}
+                    <AddTeacherModal 
+                        isOpen={showAddModal}
+                        onClose={() => setShowAddModal(false)}
+                        onAdd={handleAddTeacher}
+                    />
+                </div>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            const [user, setUser] = useState(null);
+
+            const handleLogin = (loginResult) => {
+                localStorage.setItem('token', loginResult.token);
+                setUser(loginResult.user);
+            };
+
+            const handleLogout = () => {
+                localStorage.removeItem('token');
+                setUser(null);
+            };
+
+            useEffect(() => {
+                createParticles();
+                const token = localStorage.getItem('token');
+                if (token) {
+                    setUser({ 
+                        id: 1, 
+                        email: 'admin@edu.com', 
+                        first_name: 'Admin', 
+                        last_name: 'User' 
+                    });
+                }
+            }, []);
+
+            if (user) {
+                return <TeachersDashboard user={user} onLogout={handleLogout} />;
+            }
+
+            return (
+                <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+                    <div className="max-w-md w-full space-y-8">
+                        <div className="glass-morphism rounded-2xl p-8 border border-gray-600">
+                            <LoginForm onLogin={handleLogin} />
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9786060f64addb32',t:'MTc1Njc0Mjg3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
